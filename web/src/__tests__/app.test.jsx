@@ -56,18 +56,19 @@ describe("Real-or-mock modal (rule 2)", () => {
     expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 
-  it("Real mode from /api/info shows REAL and names what is still modelled", async () => {
+  it("Real mode from /api/info shows REAL and says nothing real is called and the sequence is still modelled", async () => {
     stubFetch({ "GET api/info": { ...INFO, source: "real", mode: "real", realAvailable: true }, "GET api/diagram": DIAGRAM });
     render(<App />);
     await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"));
     const modal = screen.getByTestId("mode-modal");
     expect(modal.textContent).toMatch(/REAL/);
-    expect(modal.textContent).toMatch(/owner-configured on the server/);
+    expect(modal.textContent).toMatch(/holds Real-mode settings, but nothing is wired to them yet/);
+    expect(modal.textContent).toMatch(/no real identity provider, gateway or API is called/);
     expect(modal.textContent).toMatch(/still the modelled sequence with its example wire data/);
     expect(modal.textContent).toMatch(/model, not live traffic/);
   });
 
-  it("Real-on-load race: holds /api/info, shows MOCK (unknown line), then REAL once it answers, even though MOCK was dismissed", async () => {
+  it("Real-on-load race: holds /api/info and shows nothing (never a wrong MOCK), then REAL once it answers", async () => {
     let release;
     const gate = new Promise((r) => { release = r; });
     stubFetch({
@@ -75,27 +76,23 @@ describe("Real-or-mock modal (rule 2)", () => {
       "GET api/diagram": DIAGRAM,
     });
     render(<App />);
-    const mock = await screen.findByTestId("mode-modal");
-    expect(mock).toHaveAttribute("data-mode", "mock");
-    await userEvent.click(screen.getByTestId("mode-modal-ok"));
+    await screen.findByTestId("mode-select");
+    await new Promise((r) => setTimeout(r, 100));
     expect(screen.queryByTestId("mode-modal")).toBeNull();
     release();
     await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"));
   });
 
-  it("while /api/info has not answered, or failed, the modal says MOCK with the unknown line (simulated, or a hosted simulation)", async () => {
+  it("when /api/info failed there is no modal (the page's own error says what failed)", async () => {
     stubFetch({ "GET api/diagram": DIAGRAM }); // api/info answers 404: the load failed
     render(<App />);
     await screen.findByRole("alert");
-    const modal = screen.getByTestId("mode-modal");
-    expect(modal).toHaveAttribute("data-mode", "mock");
-    expect(modal.textContent).toMatch(/Simulated, or a hosted simulation/);
-    expect(modal.textContent).toMatch(/mock approval service and a mock flight API/);
-    expect(modal.textContent).toMatch(/model, not live traffic/);
+    await new Promise((r) => setTimeout(r, 100));
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 
   it("each state has its own non-empty line, and every one says the lifelines are a model", () => {
-    for (const k of ["mock", "real", "unknown"]) { expect(MODE_LINES[k].length).toBeGreaterThan(40); expect(MODE_LINES[k]).toMatch(/model, not live traffic/); }
+    for (const k of ["mock", "real"]) { expect(MODE_LINES[k].length).toBeGreaterThan(40); expect(MODE_LINES[k]).toMatch(/model, not live traffic/); }
   });
 });
 

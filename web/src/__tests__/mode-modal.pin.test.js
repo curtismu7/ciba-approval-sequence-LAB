@@ -5,13 +5,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 
-const CANON = { "ModeModal.jsx": "f2d194b30a310aaf91f7fbfab9a79a3a556b1bb5ee14b2e1ab6e8ced584d1f96", "mode-modal.css": "7d16164802521e3d1a1c8d84cbba73c45429fd6d797961f87acabe6022e01037" };
+const CANON = { "ModeModal.jsx": "4cb218e787af1823be4db7129563fcbd01f2d898b6c48f5219ea16f89d202765", "mode-modal.css": "7d16164802521e3d1a1c8d84cbba73c45429fd6d797961f87acabe6022e01037" };
 
 describe("vendored mode-modal", () => {
   it("matches mode-modal.sha256 and the canonical hashes", () => {
     const dir = path.join(process.cwd(), "src", "mode-modal");
     const pins = fs.readFileSync(path.join(dir, "mode-modal.sha256"), "utf8").split("\n").filter((l) => /^[0-9a-f]{64}\s/.test(l)).map((l) => l.trim().split(/\s+/));
     expect(pins.map(([, f]) => f).sort()).toEqual(["ModeModal.jsx", "mode-modal.css"]);
+    expect(fs.readdirSync(dir).sort()).toEqual(["ModeModal.jsx", "mode-modal.css", "mode-modal.sha256"]); // the folder holds exactly the vendored files
     for (const [hash, file] of pins) {
       const actual = createHash("sha256").update(fs.readFileSync(path.join(dir, file))).digest("hex");
       expect(actual, file).toBe(hash);

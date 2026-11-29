@@ -11,13 +11,13 @@ export const TABS = [
   { id: "talk", label: "Talk track" },
 ];
 
-// The Real-or-mock modal (shared mode-modal) replaces the old simulation banner. It reads MOCK until /api/info answers, then REAL if the lab is in
-// Real. Three states keep what the banner said: mock, real (what is still modelled), and unknown (info not answered or failed: says both, honestly).
+// The Real-or-mock modal (shared mode-modal) replaces the old simulation banner. While /api/info has not answered (or failed) the modal shows nothing
+// (mode null): the page's own error says what failed. Real here only means the server holds Real-mode settings: nothing is wired to them yet (server/src/config.js),
+// and the netguard refuses every outbound call, so the REAL line says that nothing real is called.
 const MODEL = "The ten lifelines are a model, not live traffic.";
 export const MODE_LINES = {
   mock: `Simulated: mock tokens (teaching values only), a mock approval service and a mock flight API. No real identity provider, gateway or API is called. ${MODEL}`,
-  real: `Any real connections are owner-configured on the server; everything shown here is still the modelled sequence with its example wire data. ${MODEL}`,
-  unknown: `Simulated, or a hosted simulation: mock tokens, a mock approval service and a mock flight API. No real identity provider, gateway or API is called. ${MODEL}`,
+  real: `This server holds Real-mode settings, but nothing is wired to them yet: no real identity provider, gateway or API is called, and everything shown is still the modelled sequence with its example wire data. ${MODEL}`,
 };
 
 const THEMES = ["auto", "light", "dark"];
@@ -110,7 +110,7 @@ export default function App() {
           {tab === "talk" && <TalkTrack talk={talk} />}
         </div>
       </main>
-      <ModeModal mode={real ? "real" : "mock"} lines={{ ...MODE_LINES, mock: info ? MODE_LINES.mock : MODE_LINES.unknown }} storageKey="cas-mode" />
+      <ModeModal mode={info ? (real ? "real" : "mock") : null} lines={MODE_LINES} storageKey="cas-mode" />
     </div>
   );
 }
