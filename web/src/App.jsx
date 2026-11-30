@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import FlowTab from "./components/FlowTab.jsx";
 import TalkTrack from "./components/TalkTrack.jsx";
 import TopMenu, { applyFontSize } from "./top-menu/TopMenu";
+import ModeModal from "./mode-modal/ModeModal.jsx";
 import { getInfo, getTalkTrack, resetLab, setMode } from "./api";
 import { TALK } from "./talkTrack";
 
@@ -10,16 +11,13 @@ export const TABS = [
   { id: "talk", label: "Talk track" },
 ];
 
-// The banner is never blank and never claims a mode before it knows: until /api/info answers (or if it fails)
-// it says both, honestly. In Real mode (owner-configured server-side) the banner names what is real vs simulated.
-const TAIL = "No real identity provider, gateway or API is called by this lab; the ten lifelines are a model, not live traffic.";
-export const BANNER_UNKNOWN = `SIMULATED / HOSTED SIMULATION: mock tokens, a mock approval service and a mock flight API. ${TAIL}`;
-export const bannerFor = (info) => {
-  if (!info) return BANNER_UNKNOWN;
-  if (info.source === "real" || info.mode === "real") {
-    return `REAL MODE: Real-mode connections (if any) are owner-configured on the server; everything shown here is still the modelled sequence with its example wire data. ${TAIL}`;
-  }
-  return `SIMULATED: mock tokens (teaching values only), a mock approval service and a mock flight API. ${TAIL}`;
+// The Real-or-mock modal (shared mode-modal) replaces the old simulation banner. While /api/info has not answered (or failed) the modal shows nothing
+// (mode null): the page's own error says what failed. Real here only means the server holds Real-mode settings: nothing is wired to them yet (server/src/config.js),
+// and the netguard refuses every outbound call, so the REAL line says that nothing real is called.
+const MODEL = "The ten lifelines are a model, not live traffic.";
+export const MODE_LINES = {
+  mock: `Simulated: mock tokens (teaching values only), a mock approval service and a mock flight API. No real identity provider, gateway or API is called. ${MODEL}`,
+  real: `This server holds Real-mode settings, but nothing is wired to them yet: no real identity provider, gateway or API is called, and everything shown is still the modelled sequence with its example wire data. ${MODEL}`,
 };
 
 const THEMES = ["auto", "light", "dark"];
@@ -107,7 +105,6 @@ export default function App() {
         />
       </header>
       <main className="page">
-        <p className="banner" role="status" data-testid="banner">{bannerFor(info)}</p>
         {info === null && <p className="app-error" role="alert">Could not load the lab ({error}). Is the server running?</p>}
         <p className="sr-only" role="status" aria-live="polite">{notice}</p>
         <div id={`panel-${tab}`}>
@@ -115,6 +112,7 @@ export default function App() {
           {tab === "talk" && <TalkTrack talk={talk} />}
         </div>
       </main>
+      <ModeModal mode={info ? (real ? "real" : "mock") : null} lines={MODE_LINES} storageKey="cas-mode" />
     </div>
   );
 }
