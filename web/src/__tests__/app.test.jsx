@@ -106,7 +106,7 @@ describe("the story brand", () => {
   it("shows no brand chip when the talk track cannot be loaded", async () => {
     stubFetch({ "GET api/info": INFO, "GET api/diagram": DIAGRAM });
     render(<App />);
-    await screen.findByTestId("banner");
+    await screen.findByTestId("mode-modal");
     expect(screen.queryByTestId("cast-brand")).toBeNull();
   });
 });
