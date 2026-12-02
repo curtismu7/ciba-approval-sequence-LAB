@@ -128,7 +128,7 @@ export default function App() {
             ))}
             {brand && <span className="shell-cast" data-testid="cast-brand">{brand}</span>}
             <span className={`mode-chip${real ? " mode-chip--real" : ""}`} data-mode={real ? "real" : "mock"} data-testid="mode-badge">{real ? "Real" : "Mock"}</span>
-            <button type="button" className="tbtn app-postman" title="Download this lab's Postman collection and its variables file" onClick={downloadPostman}>Postman</button>
+            <button type="button" className="tbtn app-postman hide-sm" title="Download this lab's Postman collection and its variables file" onClick={downloadPostman}>Postman</button>
           </nav>
         </TopMenu>
       </header>

@@ -52,6 +52,7 @@ code { font-size: var(--fs-xs); overflow-wrap: anywhere; }
 .shell-bar .top-menu .top-menu__extra { display: none; }
 @container shell (max-width: 1199px) {
   .shell-bar .top-menu > .top-menu__row .app-postman { display: none; }
+  .shell-bar .top-menu > .sheet .app-postman.hide-sm { display: inline-flex; }
   .shell-bar .top-menu > .sheet .app-postman { display: inline-flex; width: 100%; min-height: 44px; align-items: center; justify-content: flex-start; text-decoration: none; }
 }
 .shell-bar .tbtn.shell__menu { display: none; }

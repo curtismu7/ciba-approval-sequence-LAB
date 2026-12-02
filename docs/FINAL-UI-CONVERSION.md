@@ -15,7 +15,7 @@ State at the end: NOT COMPLETE: owner visual approval and merge remain outstandi
 - [x] 10 README, CLAUDE.md, content-pack, shelf entry match: existing feature and Mock/Real documentation remains true; generated `content-pack.json` and `docs/talk-track.md` are unchanged after regeneration.
 - [x] 11 Tests, css, pins, ui-patterns and ui-standard results recorded below.
 - [x] Browser: 1600/1280/900/768/375, both themes, reduced motion, all 71 details, long token bodies and diagram navigation; screenshot inspection done.
-- [ ] Independent review: initial review of `d2a10a654294d6673c8a3d6d993f47e2adb0af5f` returned CHANGES REQUIRED (two P1 and four P2 findings); compact Postman/Help, sheet dismissal and stacking, bridge pin and CI drift are corrected below. A corrected exact-head re-review is pending.
+- [ ] Independent review: initial review of `d2a10a654294d6673c8a3d6d993f47e2adb0af5f` returned CHANGES REQUIRED (two P1/four P2 findings). Re-review of `9439d28a049c443ae961f14d56dfbf9c4aa4b531` confirmed all six resolved but found a duplicate desktop Postman/header-wrap P1. The compact child now follows the shared `hide-sm` contract with explicit desktop geometry regression coverage; a final exact-head review is pending.
 
 ## Verified behavior
 
@@ -25,7 +25,7 @@ State at the end: NOT COMPLETE: owner visual approval and merge remain outstandi
 
 ## Commands and results (local fallback; Air hostname unreachable)
 
-- `npm test`: 29 server + 30 web (6 files) + 12 script tests pass; shared-source pin tests, bridge pin, immutable CI test-step pin and `check-ui-standard.sh` pass in the suite.
+- `npm test`: 29 server + 31 web (6 files) + 12 script tests pass; shared-source pin tests, bridge pin, immutable CI test-step pin and `check-ui-standard.sh` pass in the suite.
 - `npm run build`: Vite, 90 modules transformed, production `web/dist` built successfully.
 - `npm run doctor`: all checks pass including 71-step contract, pins, Mock-only configuration and `port-free: 7834`.
 - `npm run content-pack`: valid and idempotent; `npm run talk-track`: generated file unchanged; `npm run conformance`: 27 PASS, 0 failed, 0 advisory warnings.

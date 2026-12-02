@@ -167,7 +167,15 @@ describe("final-UI shell", () => {
     const postman = screen.getByTestId("menu-sheet").querySelector(".app-postman");
     expect(postman).toHaveTextContent("Postman");
     expect(postman.closest('.sheet > .shell-bar__nav')).not.toBeNull();
-    expect(postman).not.toHaveClass("hide-sm");
+    expect(postman).toHaveClass("hide-sm");
+  });
+
+  it("keeps the direct desktop row free of the compact Postman child", async () => {
+    stubFetch({ "GET api/info": INFO, "GET api/diagram": DIAGRAM });
+    render(<App />);
+    await screen.findByTestId("postman-download");
+    const direct = document.querySelector(".top-menu > .top-menu__row > .shell-bar__nav");
+    expect(direct.querySelector(":scope > .app-postman").classList.contains("hide-sm")).toBe(true);
   });
 
   it("shows reset failures visibly and in the polite status region", async () => {
