@@ -97,6 +97,21 @@ export default function App() {
     setNotice(ok ? "Reset: the lab is back to its default state." : "Reset failed on the server.");
   }, []);
 
+  const labelSqueezedTools = useCallback(() => {
+    document.querySelectorAll(".top-menu > .top-menu__row > .tbtn--squeeze[title]").forEach((button) => {
+      const label = button.querySelector(".tbtn__label")?.textContent;
+      if (label) button.setAttribute("aria-label", label);
+    });
+  }, []);
+  useEffect(() => {
+    const header = document.querySelector(".shell-bar");
+    if (!header) return;
+    labelSqueezedTools();
+    const observer = new MutationObserver(labelSqueezedTools);
+    observer.observe(header, { attributes: true, attributeFilter: ["title"], childList: true, characterData: true, subtree: true });
+    return () => observer.disconnect();
+  }, [labelSqueezedTools]);
+
   const real = info ? Boolean(info.mode === "real" || info.source === "real") : false;
   return (
     <div className={`app${presenter ? " app--presenter" : ""}`}>

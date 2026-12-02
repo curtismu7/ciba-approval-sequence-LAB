@@ -178,6 +178,18 @@ describe("final-UI shell", () => {
     expect(direct.querySelector(":scope > .app-postman").classList.contains("hide-sm")).toBe(true);
   });
 
+  it("retains accessible names for icon-only direct squeeze tools", async () => {
+    stubFetch({ "GET api/info": INFO, "GET api/diagram": DIAGRAM });
+    render(<App />);
+    await userEvent.click(await screen.findByTestId("mode-modal-ok"));
+    await screen.findByTestId("postman-download");
+    for (const [testId, name] of [["presenter", "Present"], ["talk-track-toggle", "Talk track"], ["postman-download", "Postman"], ["reset", "Reset"]]) {
+      expect(screen.getByTestId(testId)).toHaveAccessibleName(name);
+    }
+    await userEvent.click(screen.getByTestId("presenter"));
+    await waitFor(() => expect(screen.getByTestId("presenter")).toHaveAccessibleName("Exit present"));
+  });
+
   it("shows reset failures visibly and in the polite status region", async () => {
     stubFetch({ "GET api/info": INFO, "GET api/diagram": DIAGRAM, "POST api/reset": { status: 500, body: {} } });
     render(<App />);

@@ -49,13 +49,30 @@ code { font-size: var(--fs-xs); overflow-wrap: anywhere; }
 .shell-bar .sheet .sheet__tools .tbtn { height: auto; min-height: 44px; }
 /* Keep this lab's compact navigation and download access above the diagram detail sheet. */
 .shell-bar .top-menu > .sheet { z-index: 70; }
+.shell-bar .top-menu > .top-menu__row .app-postman { display: none; }
 .shell-bar .top-menu .top-menu__extra { display: none; }
 @container shell (max-width: 1199px) {
-  .shell-bar .top-menu > .top-menu__row .app-postman { display: none; }
   .shell-bar .top-menu > .sheet .app-postman.hide-sm { display: inline-flex; }
   .shell-bar .top-menu > .sheet .app-postman { display: inline-flex; width: 100%; min-height: 44px; align-items: center; justify-content: flex-start; text-decoration: none; }
 }
 .shell-bar .tbtn.shell__menu { display: none; }
+
+/* Fit the full direct tool set and navigation on one row at narrow desktop widths.
+   These are the same icon-only affordances canonical uses below 1200px; titles keep
+   their accessible names, and the compact sheet retains every visible label. */
+@media (min-width: 1200px) {
+  .shell-bar { padding-block: 0; }
+  .shell-bar .top-menu > .top-menu__row { flex-wrap: nowrap; }
+  .shell-bar .top-menu > .top-menu__row > .shell-bar__nav > .mode-chip { display: none; }
+}
+@media (min-width: 1200px) and (max-width: 1599px) {
+  .shell-bar .top-menu > .top-menu__row { gap: 0.3rem; }
+  .shell-bar .top-menu > .top-menu__row > .tbtn--squeeze { padding-inline: 9px; }
+  .shell-bar .top-menu > .top-menu__row > .tbtn--squeeze .tbtn__label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+}
 
 @container shell (max-width: 1199px) {
   .shell-bar > .shell-bar__nav { display: none; }
