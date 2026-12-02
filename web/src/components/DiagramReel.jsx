@@ -103,7 +103,8 @@ export default function DiagramReel({ steps, stepper, nodeDetail = null, onClear
     if (!card) return;
     const left = card.offsetLeft - strip.offsetLeft;
     if (left < strip.scrollLeft || left + card.offsetWidth > strip.scrollLeft + strip.clientWidth) {
-      strip.scrollTo({ left: Math.max(0, left - 16), behavior: "smooth" });
+      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      strip.scrollTo({ left: Math.max(0, left - 16), behavior: reduced ? "instant" : "smooth" });
     }
   }, [step]);
 
@@ -158,7 +159,7 @@ export default function DiagramReel({ steps, stepper, nodeDetail = null, onClear
       {panel && (
         <section className="dreel-detail" aria-live={autoPlaying ? "off" : "polite"} data-font-size={fontSize} data-testid={`${testId}-detail`}>
           <header>
-            <h3>{panel.title}</h3>
+            <h2>{panel.title}</h2>
             <span className="dreel-font" role="group" aria-label="Details font size">
               {SIZES.map(([size, label, aria]) => (
                 <button key={size} type="button" aria-label={aria} aria-pressed={fontSize === size} onClick={() => setFontSize(size)}>{label}</button>
@@ -184,7 +185,7 @@ export default function DiagramReel({ steps, stepper, nodeDetail = null, onClear
           )}
           {panel.refs?.length > 0 && (
             <div className="dreel-refs" data-testid={`${testId}-refs`}>
-              <h4>Standards behind this step</h4>
+              <h3>Standards behind this step</h3>
               <ul>
                 {panel.refs.map((r) => (
                   <li key={r.id}>

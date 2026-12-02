@@ -29,7 +29,7 @@
 .sfx-part__title { font-size: var(--font-size-base); font-weight: 700; line-height: 1.25; }
 .sfx-part__sub { font-size: var(--font-size-sm); line-height: 1.25; opacity: 0.9; }
 
-.sfx-lifeline { width: 2px; border-left: 2px dashed var(--th-border); box-sizing: border-box; }
+.sfx-lifeline { width: 1px; border-left: 1px dashed var(--th-border); box-sizing: border-box; }
 .sfx-anchor { width: 6px; height: 6px; border-radius: 50%; background: var(--th-text-muted); }
 
 .sfx-label {
@@ -152,7 +152,7 @@
   border: 2px solid var(--sfx-lane, var(--th-border-strong));
   color: var(--on-box);
 }
-.sfx--lanes .sfx-lifeline { border-left: 2.5px dashed var(--th-border-strong); opacity: 0.7; }
+.sfx--lanes .sfx-lifeline { border-left: 1px dashed var(--th-border-strong); opacity: 0.7; }
 .sfx--lanes .sfx-label {
   padding: 2px 8px;
   color: var(--th-text-muted);
@@ -167,7 +167,6 @@
   color: var(--th-text);
   background: var(--th-status-error-bg);
   border: 1px solid var(--th-status-error);
-  border-left-width: 5px;
   border-radius: var(--radius-sm);
 }
 .sfx-issue__title {
@@ -208,17 +207,17 @@
   --lucid-note-text: #f2eab0;
 }
 .sfx--lucid .sfx-part { background: var(--lucid-actor); border: 1px solid var(--lucid-life); color: var(--lucid-actor-text); border-radius: var(--radius-sm); }
-.sfx--lucid .sfx-lifeline { border-left: 1.5px solid var(--lucid-life); opacity: 1; }
+.sfx--lucid .sfx-lifeline { border-left: 1px solid var(--lucid-life); opacity: 1; }
 .sfx--lucid .sfx-anchor { background: transparent; } /* not display:none: React Flow measures the handles inside it to place the arrows */
 .sfx--lucid .react-flow__edge-path { stroke: var(--lucid-arrow); stroke-width: 1.4; }
 .sfx--lucid .react-flow__arrowhead polyline { stroke: var(--lucid-arrow); fill: var(--lucid-arrow); }
-.sfx--lucid .sfx-label { background: transparent; color: var(--th-text); font-size: var(--font-size-2xs); }
+.sfx--lucid .sfx-label { background: var(--surface); color: var(--sfx-label-ink); font-size: var(--font-size-2xs); }
 .sfx--lucid .sfx-label--pick { pointer-events: all; cursor: pointer; }
 .sfx--lucid .sfx-label--pick:hover { text-decoration: underline; }
 .sfx--lucid .sfx-label--pick:focus-visible { outline: 2px solid var(--th-status-info); outline-offset: 1px; }
 .sfx--lucid .sfx-note { color: var(--lucid-note-text); background: var(--lucid-note); border: 1px solid var(--lucid-note-line); border-radius: 0; }
 .sfx--lucid .sfx-disc circle { fill: var(--lucid-arrow); }
-.sfx--lucid .sfx-disc text { fill: var(--th-bg-card); font-size: var(--font-size-3xs); font-weight: 700; }
+.sfx--lucid .sfx-disc text { fill: var(--sfx-disc-ink); font-size: var(--font-size-3xs); font-weight: 700; }
 .sfx--lucid .react-flow__edge.dstep-hot .react-flow__edge-path, .sfx--lucid .react-flow__edge.animated .react-flow__edge-path { stroke: var(--th-status-info); stroke-width: 2.2; } /* arrowheads scale with the stroke width, so the line in focus stays close to the others */
 .sfx-band { box-sizing: border-box; border-radius: 0; }
 .sfx-frame { position: relative; box-sizing: border-box; border: 1px solid var(--lucid-life); background: transparent; pointer-events: none; }

@@ -61,7 +61,7 @@
   border-style: dashed;
   cursor: default;
 }
-.dstep-reset:not(:disabled):hover { border-color: var(--btn-accent); }
+.dstep-reset:not(:disabled):hover { border-color: var(--status-info); }
 .dstep-reset:focus-visible { outline: 2px solid var(--th-status-info); outline-offset: 2px; }
 
 /* Several bars on one page (one per diagram): none of them is the view's primary, so every step button is a
@@ -74,7 +74,7 @@
   color: var(--th-text);
 }
 .dstep-bar[data-multi="true"] .dc-toolbar .dc-ctrl-btn:hover:not(:disabled) {
-  border-color: var(--btn-accent);
+  border-color: var(--status-info);
   background-color: var(--th-bg-card);
   color: var(--th-text);
 }
@@ -84,7 +84,7 @@
   border-style: dashed;
 }
 .dstep-bar[data-multi="true"] .dc-toolbar .dc-ctrl-btn:focus-visible {
-  outline: 3px solid var(--th-focus-ring);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -95,5 +95,5 @@
   position: sticky;
   top: 8px;
   z-index: 30; /* above the React Flow edges/nodes, below dialogs */
-  box-shadow: 0 2px 10px color-mix(in srgb, var(--th-shadow, #000) 22%, transparent);
+  box-shadow: 0 2px 10px var(--shadow-ink);
 }
