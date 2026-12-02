@@ -47,6 +47,13 @@ code { font-size: var(--fs-xs); overflow-wrap: anywhere; }
 .shell-bar .sheet .mode-chip[data-mode="mock"] { color: var(--status-warn); box-shadow: none; }
 .shell-bar .sheet .mode-chip[data-mode="real"] { color: var(--status-ok); box-shadow: none; }
 .shell-bar .sheet .sheet__tools .tbtn { height: auto; min-height: 44px; }
+/* Keep this lab's compact navigation and download access above the diagram detail sheet. */
+.shell-bar .top-menu > .sheet { z-index: 70; }
+.shell-bar .top-menu .top-menu__extra { display: none; }
+@container shell (max-width: 1199px) {
+  .shell-bar .top-menu > .top-menu__row .app-postman { display: none; }
+  .shell-bar .top-menu > .sheet .app-postman { display: inline-flex; width: 100%; min-height: 44px; align-items: center; justify-content: flex-start; text-decoration: none; }
+}
 .shell-bar .tbtn.shell__menu { display: none; }
 
 @container shell (max-width: 1199px) {

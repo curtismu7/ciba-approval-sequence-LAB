@@ -140,6 +140,36 @@ describe("final-UI shell", () => {
     expect(screen.queryByTestId("talk-track-list")).not.toBeNull();
   });
 
+  it("keeps Help accessible through the shared documentation control", async () => {
+    stubFetch({ "GET api/info": INFO, "GET api/diagram": DIAGRAM });
+    render(<App />);
+    const help = await screen.findByTestId("help-link");
+    expect(help).toHaveAttribute("href", "https://github.com/curtismu7/ciba-approval-sequence-LAB#readme");
+  });
+
+  it("compact navigation selects the section and dismisses its sheet", async () => {
+    stubFetch({ "GET api/info": INFO, "GET api/diagram": DIAGRAM, "GET api/talk-track": { talk: [], cast: {} } });
+    render(<App />);
+    await userEvent.click(await screen.findByTestId("mode-modal-ok"));
+    await userEvent.click(screen.getByTestId("menu-button"));
+    const sheet = screen.getByTestId("menu-sheet");
+    await userEvent.click(sheet.querySelector('a[href="#talk"]'));
+    expect(window.location.hash).toBe("#talk");
+    expect(screen.queryByTestId("menu-sheet")).toBeNull();
+    expect(screen.getByTestId("menu-button")).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("keeps Postman in the app-owned compact tools", async () => {
+    stubFetch({ "GET api/info": INFO, "GET api/diagram": DIAGRAM });
+    render(<App />);
+    await userEvent.click(await screen.findByTestId("mode-modal-ok"));
+    await userEvent.click(screen.getByTestId("menu-button"));
+    const postman = screen.getByTestId("menu-sheet").querySelector(".app-postman");
+    expect(postman).toHaveTextContent("Postman");
+    expect(postman.closest('.sheet > .shell-bar__nav')).not.toBeNull();
+    expect(postman).not.toHaveClass("hide-sm");
+  });
+
   it("shows reset failures visibly and in the polite status region", async () => {
     stubFetch({ "GET api/info": INFO, "GET api/diagram": DIAGRAM, "POST api/reset": { status: 500, body: {} } });
     render(<App />);

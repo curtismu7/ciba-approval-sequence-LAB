@@ -21,6 +21,22 @@ export const MODE_LINES = {
 };
 
 const THEMES = ["auto", "light", "dark"];
+const POSTMAN = { repo: "curtismu7/ciba-approval-sequence-LAB", slug: "ciba-approval-sequence-lab" };
+const downloadPostman = async () => {
+  const base = `https://raw.githubusercontent.com/${POSTMAN.repo}/main/postman`;
+  for (const file of [`${POSTMAN.slug}.postman_collection.json`, `${POSTMAN.slug}.live.environment.example.json`]) {
+    const res = await fetch(`${base}/${file}`);
+    if (!res.ok) continue;
+    const blob = new Blob([await res.text()], { type: "application/json" });
+    const anchor = document.createElement("a");
+    anchor.href = URL.createObjectURL(blob);
+    anchor.download = file;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(anchor.href);
+  }
+};
 
 const hashParts = () => {
   const h = window.location.hash.replace("#", "");
@@ -68,6 +84,13 @@ export default function App() {
     try { window.localStorage.setItem("cibalab.font", fontStep); } catch { /* storage blocked */ }
   }, [fontStep]);
 
+  const closeMenuOnTab = (event) => {
+    const link = event.target.closest(".sheet > .shell-bar__nav a");
+    if (!link || !event.currentTarget.contains(link)) return;
+    const menu = event.currentTarget.querySelector('[data-testid="menu-button"]');
+    if (menu?.getAttribute("aria-expanded") === "true") menu.click();
+  };
+
   const reset = useCallback(async () => {
     const ok = await resetLab();
     setNoticeError(!ok);
@@ -77,13 +100,13 @@ export default function App() {
   const real = info ? Boolean(info.mode === "real" || info.source === "real") : false;
   return (
     <div className={`app${presenter ? " app--presenter" : ""}`}>
-      <header className="shell-bar">
+      <header className="shell-bar" onClick={closeMenuOnTab}>
         <span className="shell-brand">
           <span className="shell-logo" aria-hidden="true">CA</span>
           <span className="shell-brand__text"><h1>CIBA Approval Sequence Lab</h1></span>
         </span>
         <TopMenu
-          postman={{ repo: "curtismu7/ciba-approval-sequence-LAB", slug: "ciba-approval-sequence-lab" }}
+          postman={POSTMAN}
           mode={{ value: real ? "real" : "mock", onChange: async (target) => {
             if (real === (target === "real")) return;
             const res = await setMode(target).catch(() => ({ ok: false, body: {} }));
@@ -94,16 +117,18 @@ export default function App() {
           fontSize={{ value: fontStep, onChange: setFontStep }}
           present={{ active: presenter, onToggle: () => setPresenter((v) => !v) }}
           talkTrack={{ active: tab === "talk", onToggle: () => select("talk") }}
+          help={{ href: "https://github.com/curtismu7/ciba-approval-sequence-LAB#readme" }}
           version={info?.version || null}
           onReset={reset}
         >
-          <nav className="shell-bar__nav" aria-label="Lab sections">
+          <nav className="shell-bar__nav sheet__nav" aria-label="Lab sections">
             {TABS.map((t) => (
               <a key={t.id} href={`#${t.id}`} aria-current={tab === t.id ? "page" : undefined}
                 onClick={(e) => { e.preventDefault(); select(t.id); }}>{t.label}</a>
             ))}
             {brand && <span className="shell-cast" data-testid="cast-brand">{brand}</span>}
             <span className={`mode-chip${real ? " mode-chip--real" : ""}`} data-mode={real ? "real" : "mock"} data-testid="mode-badge">{real ? "Real" : "Mock"}</span>
+            <button type="button" className="tbtn app-postman" title="Download this lab's Postman collection and its variables file" onClick={downloadPostman}>Postman</button>
           </nav>
         </TopMenu>
       </header>

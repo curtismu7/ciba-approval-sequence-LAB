@@ -123,6 +123,17 @@ test('final-UI local styles retain readable navy-shell selection and a 13px diag
   assert.doesNotMatch(css, /border-left(?:-width)?:\s*(?:[2-9](?:\.\d+)?px|\d{2,}px)/);
 });
 
+test('th-bridge stays byte-identical to its regenerated pin', async () => {
+  const { createHash } = await import('node:crypto');
+  const actual = createHash('sha256').update(fs.readFileSync(path.join(root, 'web/src/th-bridge.css'))).digest('hex');
+  assert.equal(read('web/src/th-bridge.css.sha256').trim(), `${actual}  th-bridge.css`);
+});
+
+test('every CI test step uses the immutable canonical stylesheet URL', () => {
+  const ci = read('.github/workflows/ci.yml');
+  assert.match(ci, /STANDALONE_UI_CANONICAL_URL=https:\/\/raw\.githubusercontent\.com\/curtismu7\/AI-DEMO-Standalone\/da1b968c1eb3b4824cc2a685fb261a6a5669a052\/shared\/standalone-ui\.css npm test/);
+});
+
 test('every app diagram colour comes from the canonical bridge or a role token', () => {
   const bridge = read('web/src/th-bridge.css');
   const tokens = read('web/src/tokens.css');
