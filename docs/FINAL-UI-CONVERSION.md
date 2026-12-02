@@ -1,6 +1,6 @@
 # Final UI conversion: ciba-approval-sequence-LAB
 
-Date: 2026-12-02   Standard: `docs/specs/2026-11-29-final-ui-standard.md` @ `da1b968c1eb3b4824cc2a685fb261a6a5669a052`   PR: pending
+Date: 2026-12-02   Standard: `docs/specs/2026-11-29-final-ui-standard.md` @ `da1b968c1eb3b4824cc2a685fb261a6a5669a052`   PR: [#13 draft](https://github.com/curtismu7/ciba-approval-sequence-LAB/pull/13)
 Classification: agent run none · business story yes · Story no · take/e2e none
 State at the end: NOT COMPLETE: owner visual approval and merge remain outstanding
 
