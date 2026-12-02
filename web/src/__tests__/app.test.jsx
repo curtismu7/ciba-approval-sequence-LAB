@@ -52,7 +52,7 @@ describe("Real-or-mock modal (rule 2)", () => {
     expect(screen.queryByTestId("mode-modal")).toBeNull();
     first.unmount();
     render(<App />);
-    await screen.findByTestId("mode-select");
+    await screen.findByTestId("mode-mock");
     expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 
@@ -76,7 +76,7 @@ describe("Real-or-mock modal (rule 2)", () => {
       "GET api/diagram": DIAGRAM,
     });
     render(<App />);
-    await screen.findByTestId("mode-select");
+    await screen.findByTestId("mode-mock");
     await new Promise((r) => setTimeout(r, 100));
     expect(screen.queryByTestId("mode-modal")).toBeNull();
     release();
@@ -111,6 +111,47 @@ describe("the story brand", () => {
   });
 });
 
+describe("final-UI shell", () => {
+  it("groups theme and text size in one View menu and preserves theme selection", async () => {
+    stubFetch({ "GET api/info": INFO, "GET api/diagram": DIAGRAM });
+    render(<App />);
+    await userEvent.click(await screen.findByTestId("mode-modal-ok"));
+    await userEvent.click(await screen.findByTestId("view-menu"));
+    expect(screen.queryByTestId("theme-select")).toBeNull();
+    expect(screen.queryByTestId("font-select")).toBeNull();
+    await userEvent.click(screen.getByTestId("view-theme-dark"));
+    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    expect(window.localStorage.getItem("cibalab.theme")).toBe("dark");
+    await userEvent.click(screen.getByTestId("view-font-L"));
+    expect(window.localStorage.getItem("cibalab.font")).toBe("L");
+    expect(screen.getByTestId("view-font-L")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("renders both hash-linked sections in the shared nav slot and updates aria-current", async () => {
+    stubFetch({ "GET api/info": INFO, "GET api/diagram": DIAGRAM, "GET api/talk-track": { talk: [], cast: {} } });
+    render(<App />);
+    await userEvent.click(await screen.findByTestId("mode-modal-ok"));
+    const nav = document.querySelector(".top-menu > .top-menu__row > .shell-bar__nav");
+    expect(nav).not.toBeNull();
+    const talk = nav.querySelector('a[href="#talk"]');
+    await userEvent.click(talk);
+    expect(talk).toHaveAttribute("aria-current", "page");
+    expect(window.location.hash).toBe("#talk");
+    expect(screen.queryByTestId("talk-track-list")).not.toBeNull();
+  });
+
+  it("shows reset failures visibly and in the polite status region", async () => {
+    stubFetch({ "GET api/info": INFO, "GET api/diagram": DIAGRAM, "POST api/reset": { status: 500, body: {} } });
+    render(<App />);
+    await userEvent.click(await screen.findByTestId("mode-modal-ok"));
+    await userEvent.click(await screen.findByTestId("reset"));
+    const note = await screen.findByTestId("operation-notice");
+    expect(note).toHaveTextContent("Reset failed on the server.");
+    expect(note).toHaveAttribute("role", "status");
+    expect(note).not.toHaveClass("sr-only");
+  });
+});
+
 describe("Mock/Real toggle (rule 19)", () => {
   it("calls POST /api/mode with exactly { source } and reloads the data after the switch", async () => {
     let source = "mock";
@@ -126,9 +167,9 @@ describe("Mock/Real toggle (rule 19)", () => {
     const reload = vi.fn();
     vi.stubGlobal("location", { ...window.location, reload });
     render(<App />);
-    const toggle = await screen.findByTestId("mode-select");
-    await waitFor(() => expect(toggle).toHaveValue("mock"));
-    await userEvent.selectOptions(toggle, "real");
+    const toggle = await screen.findByTestId("mode-mock");
+    await waitFor(() => expect(toggle).toHaveAttribute("aria-pressed", "true"));
+    await userEvent.click(screen.getByTestId("mode-real"));
     await waitFor(() => expect(calls.some((c) => c.path === "api/mode" && c.method === "POST")).toBe(true));
     await waitFor(() => expect(reload).toHaveBeenCalled());
   });
@@ -140,9 +181,9 @@ describe("Mock/Real toggle (rule 19)", () => {
       "POST api/mode": { status: 409, body: { error: "real_not_configured", detail: "Real mode needs REAL_CIBA_ENV_ID (owner-run). Mock keeps working." } },
     });
     render(<App />);
-    const toggle = await screen.findByTestId("mode-select");
-    await waitFor(() => expect(toggle).toHaveValue("mock"));
-    await userEvent.selectOptions(toggle, "real");
+    const toggle = await screen.findByTestId("mode-mock");
+    await waitFor(() => expect(toggle).toHaveAttribute("aria-pressed", "true"));
+    await userEvent.click(screen.getByTestId("mode-real"));
     await waitFor(() => expect(screen.getByText(/REAL_CIBA_ENV_ID/)).toBeTruthy());
     expect(screen.getByTestId("mode-badge").textContent).toBe("Mock");
   });
@@ -150,11 +191,11 @@ describe("Mock/Real toggle (rule 19)", () => {
   it("when realAvailable is false the Real option is disabled, carries the how-to tooltip, and switching never reaches the server", async () => {
     const calls = stubFetch({ "GET api/info": INFO, "GET api/diagram": DIAGRAM });
     render(<App />);
-    const toggle = await screen.findByTestId("mode-select");
-    const real = toggle.querySelector('option[value="real"]');
-    await waitFor(() => expect(real).toBeDisabled());
+    const toggle = await screen.findByTestId("mode-mock");
+    const real = await screen.findByTestId("mode-real");
+    await waitFor(() => expect(real).toHaveAttribute("aria-disabled", "true"));
     expect(real.title).toMatch(/REAL_CIBA_ENV_ID/);
-    await userEvent.selectOptions(toggle, "real");
+    await userEvent.click(real);
     expect(calls.some((c) => c.path === "api/mode")).toBe(false);
   });
 });

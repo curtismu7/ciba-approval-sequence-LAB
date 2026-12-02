@@ -460,7 +460,10 @@ function Inner({ source, label, step, active, details, driver, payloads, stepDet
       const { y, zoom } = rf.getViewport();
       const top = el.getBoundingClientRect().top + window.scrollY + y + rows[focus] * zoom;
       const vh = window.innerHeight;
-      if (top < window.scrollY + 120 || top > window.scrollY + vh - 160) window.scrollTo({ top: Math.max(0, top - vh * 0.35), behavior: "smooth" });
+      if (top < window.scrollY + 120 || top > window.scrollY + vh - 160) {
+        const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: Math.max(0, top - vh * 0.35), behavior: reduced ? "instant" : "smooth" });
+      }
     } catch (_) { /* scrolling is a convenience */ }
   }, [focus, rows, rf]);
   pickRef.current = reelStepper

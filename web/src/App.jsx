@@ -35,6 +35,7 @@ export default function App() {
   const [theme, setTheme] = useState(() => { try { const t = window.localStorage.getItem("cibalab.theme"); return THEMES.includes(t) ? t : "auto"; } catch { return "auto"; } });
   const [fontStep, setFontStep] = useState(() => { try { const f = window.localStorage.getItem("cibalab.font"); return ["S", "M", "L"].includes(f) ? f : "M"; } catch { return "M"; } });
   const [notice, setNotice] = useState("");
+  const [noticeError, setNoticeError] = useState(false);
   const [talk, setTalk] = useState(TALK); // the raw data until the server answers with the cast-filled text
   const [brand, setBrand] = useState(""); // the cast brand of the story (AirGuard Airlines by default), from /api/talk-track
 
@@ -69,6 +70,7 @@ export default function App() {
 
   const reset = useCallback(async () => {
     const ok = await resetLab();
+    setNoticeError(!ok);
     setNotice(ok ? "Reset: the lab is back to its default state." : "Reset failed on the server.");
   }, []);
 
@@ -78,23 +80,15 @@ export default function App() {
       <header className="shell-bar">
         <span className="shell-brand">
           <span className="shell-logo" aria-hidden="true">CA</span>
-          <h1>CIBA Approval Sequence Lab</h1>
-          {brand && <span className="shell-cast" data-testid="cast-brand">{brand}</span>}
-          <span className={`shell-badge${real ? " shell-badge--real" : ""}`} data-testid="mode-badge">{real ? "Real" : "Mock"}</span>
+          <span className="shell-brand__text"><h1>CIBA Approval Sequence Lab</h1></span>
         </span>
-        <nav className="shell-nav" aria-label="Lab sections">
-          {TABS.map((t) => (
-            <a key={t.id} href={`#${t.id}`} aria-current={tab === t.id ? "page" : undefined}
-              onClick={(e) => { e.preventDefault(); select(t.id); }}>{t.label}</a>
-          ))}
-        </nav>
         <TopMenu
           postman={{ repo: "curtismu7/ciba-approval-sequence-LAB", slug: "ciba-approval-sequence-lab" }}
           mode={{ value: real ? "real" : "mock", onChange: async (target) => {
             if (real === (target === "real")) return;
             const res = await setMode(target).catch(() => ({ ok: false, body: {} }));
             if (res.ok) { window.location.reload(); }
-            else setNotice(res.body?.detail || "Could not switch mode.");
+            else { setNoticeError(true); setNotice(res.body?.detail || "Could not switch mode."); }
           }, realAvailable: info ? Boolean(info.realAvailable) : null, realHint: info?.realAvailable ? undefined : "Real is not configured: set REAL_CIBA_ENV_ID, REAL_CIBA_CLIENT_ID and REAL_CIBA_CLIENT_SECRET in the lab's .env (owner-run). Mock keeps working." }}
           theme={{ value: theme, onChange: setTheme }}
           fontSize={{ value: fontStep, onChange: setFontStep }}
@@ -102,11 +96,20 @@ export default function App() {
           talkTrack={{ active: tab === "talk", onToggle: () => select("talk") }}
           version={info?.version || null}
           onReset={reset}
-        />
+        >
+          <nav className="shell-bar__nav" aria-label="Lab sections">
+            {TABS.map((t) => (
+              <a key={t.id} href={`#${t.id}`} aria-current={tab === t.id ? "page" : undefined}
+                onClick={(e) => { e.preventDefault(); select(t.id); }}>{t.label}</a>
+            ))}
+            {brand && <span className="shell-cast" data-testid="cast-brand">{brand}</span>}
+            <span className={`mode-chip${real ? " mode-chip--real" : ""}`} data-mode={real ? "real" : "mock"} data-testid="mode-badge">{real ? "Real" : "Mock"}</span>
+          </nav>
+        </TopMenu>
       </header>
       <main className="page">
         {info === null && <p className="app-error" role="alert">Could not load the lab ({error}). Is the server running?</p>}
-        <p className="sr-only" role="status" aria-live="polite">{notice}</p>
+        <p className="operation-notice" data-testid="operation-notice" data-error={noticeError} role="status" aria-live="polite">{notice}</p>
         <div id={`panel-${tab}`}>
           {tab === "flow" && <FlowTab />}
           {tab === "talk" && <TalkTrack talk={talk} />}

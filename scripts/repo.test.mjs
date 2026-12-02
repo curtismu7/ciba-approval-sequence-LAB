@@ -108,6 +108,32 @@ test('the content pack teaches the real phases: 4 stories, every card story exis
   assert.ok(!/https?:\/\/(?!(www\.|openid\.net))/.test(JSON.stringify(pack).replaceAll('https://openid.net/specs/openid-client-initiated-backchannel-authentication-core-1_0.html', '').replaceAll('https://www.rfc-editor.org/rfc/rfc8693', '').replaceAll('https://www.rfc-editor.org/rfc/rfc6749', '').replaceAll('http://localhost:7834', '')), 'only spec links and localhost');
 });
 
+test('final-UI local styles retain readable navy-shell selection and a 13px diagram floor', () => {
+  const app = read('web/src/app.css');
+  const rules = [...app.matchAll(/\.shell-bar \.seg button[^\{]+\{([^}]+)\}/g)].map((m) => m[1]).join('\n');
+  assert.match(rules, /background-color: var\(--box-blue\)/);
+  assert.match(rules, /color: var\(--on-box\)/);
+  assert.doesNotMatch(rules, /background:\s*var\(--accent\)/);
+  const files = ['SequenceFlowDiagram.css', 'DiagramReel.css', 'DiagramStepBar.css', 'SequenceActorHeader.css', 'diagram/DiagramControls.css', 'diagram/StepTimeSelector.css'];
+  const css = files.map((f) => read(`web/src/components/${f}`)).join('\n');
+  for (const match of css.matchAll(/font-size:\s*([\d.]+)(px|rem)/g)) {
+    const px = Number(match[1]) * (match[2] === 'rem' ? 16 : 1);
+    assert.ok(px >= 13, `undersized diagram text: ${match[0]}`);
+  }
+  assert.doesNotMatch(css, /border-left(?:-width)?:\s*(?:[2-9](?:\.\d+)?px|\d{2,}px)/);
+});
+
+test('every app diagram colour comes from the canonical bridge or a role token', () => {
+  const bridge = read('web/src/th-bridge.css');
+  const tokens = read('web/src/tokens.css');
+  const css = ['SequenceFlowDiagram.css', 'DiagramReel.css', 'DiagramStepBar.css', 'SequenceActorHeader.css', 'diagram/DiagramControls.css', 'diagram/StepTimeSelector.css'].map((f) => read(`web/src/components/${f}`)).join('\n');
+  const used = new Set([...css.matchAll(/var\((--th-[a-z-]+)/g)].map((m) => m[1]));
+  for (const token of used) assert.ok(bridge.includes(`${token}:`) || tokens.includes(`${token}:`), token);
+  assert.doesNotMatch(css + tokens, /var\(--th-[a-z-]+-(?:lt|dk)\)/);
+  assert.match(css, /var\(--sfx-label-ink\)/);
+  assert.match(css, /var\(--sfx-disc-ink\)/);
+});
+
 function pathToFileUrl(p) {
   return `file://${p}`;
 }

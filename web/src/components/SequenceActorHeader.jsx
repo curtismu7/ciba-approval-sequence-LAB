@@ -34,9 +34,10 @@ export default function SequenceActorHeader({ actors = [], segments = [], classN
           ))}
         </div>
       )}
-      <ol className="sah__row">
+      <ol className="sah__row" tabIndex={0} aria-label="Lifelines overview; scroll horizontally to see all ten">
         {actors.map((a) => (
           <li
+            // ui-pattern: allow H2 the purely presentational lifeline overview is not a heading hierarchy
             key={a.id}
             className={`sah__actor sah__actor--${a.state || "idle"}`}
             style={a.color ? { "--sah-color": a.color } : undefined}

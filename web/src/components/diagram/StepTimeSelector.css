@@ -11,13 +11,13 @@
   max-width: 100%;
 }
 .dc-steptime-label {
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--th-text);
   white-space: nowrap;
 }
 .dc-steptime-select {
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   padding: 0.25rem 0.5rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--control-border);
