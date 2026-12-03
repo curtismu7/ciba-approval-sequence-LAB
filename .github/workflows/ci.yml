@@ -22,8 +22,8 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm ci
-      - run: STANDALONE_UI_CANONICAL_URL=https://raw.githubusercontent.com/curtismu7/AI-DEMO-Standalone/da1b968c1eb3b4824cc2a685fb261a6a5669a052/shared/standalone-ui.css bash scripts/check-ui-standard.sh
-      - run: STANDALONE_UI_CANONICAL_URL=https://raw.githubusercontent.com/curtismu7/AI-DEMO-Standalone/da1b968c1eb3b4824cc2a685fb261a6a5669a052/shared/standalone-ui.css npm test
+      - run: STANDALONE_UI_CANONICAL_URL=https://raw.githubusercontent.com/curtismu7/AI-DEMO-Standalone/547bef5526b48cf6f5383b53c3a1a4214b02f200/shared/standalone-ui.css bash scripts/check-ui-standard.sh
+      - run: STANDALONE_UI_CANONICAL_URL=https://raw.githubusercontent.com/curtismu7/AI-DEMO-Standalone/547bef5526b48cf6f5383b53c3a1a4214b02f200/shared/standalone-ui.css npm test
       # A spare port: the local container may hold 7834 on this runner.
       - run: CIBALAB_ALLOW_SPARE_PORT=1 PORT=7839 npm run doctor
 
