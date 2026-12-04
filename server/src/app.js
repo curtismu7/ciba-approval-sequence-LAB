@@ -10,6 +10,7 @@ import { modeFrom, realAvailableFrom, REAL_MODE_VARS } from './config.js';
 import { mockGuard, isMockOnly } from './mockOnly.js';
 import { loadCast, verticalFrom, VERTICALS, fillDeep } from './cast.js';
 import { workspaceFrom } from './workspaces.js';
+import { mountShelfRoute } from './shelfLink.js';
 import {
   CIBA_APPROVAL_SOURCE, CIBA_APPROVAL_DETAILS, CIBA_APPROVAL_PAYLOADS, CIBA_APPROVAL_STEP_DETAILS,
 } from './data/cibaApprovalSequence.js';
@@ -99,6 +100,8 @@ export async function createApp({ health = createHealth(), env = process.env } =
     res.json({ reset: 'ok', workspace: ws, source, realAvailable: realAvailableFrom(env) });
   });
 
+  // GET /api/shelf: the Demo Shelf URL for the header's Shelf link (shared/shelf-link-server; SHELF_URL, null when unset). Before the 404.
+  mountShelfRoute(api, { env });
   api.use((_req, res) => res.status(404).json({ error: 'not_found' }));
   app.use('/api', api);
   // Errors become short JSON (rule 23): never an HTML error page or a stack trace.
