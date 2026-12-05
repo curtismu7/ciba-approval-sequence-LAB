@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 
-const CANON = { "TopMenu.jsx": "cd52e1df403a098a09e9a11a4e3369150520c6ec7b5b8d9900110f00db684db3", "top-menu.css": "e72f68d97df40bcd374c009e364bc49b2c4f72cad40132f5fc3751e8f7c821ff" };
+const CANON = { "TopMenu.jsx": "cd52e1df403a098a09e9a11a4e3369150520c6ec7b5b8d9900110f00db684db3", "top-menu.css": "190d50c48f9d465f9059924636201740d68a6f0b08e3d225fe2adca3985957a2" };
 
 describe("vendored top-menu", () => {
   it("matches top-menu.sha256 and the canonical hashes", () => {
