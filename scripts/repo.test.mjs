@@ -104,11 +104,16 @@ test('a colleague\'s customer.config.json brand still wins over the shared defau
   const castMod = await import(pathToFileUrl(path.join(root, 'server/src/cast.js')));
   const { RETIRED_AIRLINE_NAMES } = await brandMod();
   const os = await import('node:os');
-  const tmp = path.join(os.tmpdir(), `cibalab-override-${process.pid}.json`);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cibalab-'));
+  const tmp = path.join(dir, 'customer.config.json');
   const older = RETIRED_AIRLINE_NAMES[0]; // an older brand a colleague may still have in their own config
-  fs.writeFileSync(tmp, JSON.stringify({ cast: { brand: older } }));
-  const cast = castMod.loadCast(tmp);
-  fs.rmSync(tmp, { force: true });
+  let cast;
+  try {
+    fs.writeFileSync(tmp, JSON.stringify({ cast: { brand: older } }));
+    cast = castMod.loadCast(tmp);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
   assert.equal(cast.castBrand, older);
   assert.equal(cast.castAgentId, 'passenger-chat-agent', 'the rest of the airline pack stays');
 });
