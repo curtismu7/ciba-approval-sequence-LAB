@@ -4,7 +4,7 @@
 
 ## The one-line version
 
-A person asks passenger-chat-agent, the AI agent at AirGuard Airlines, to book a flight. Writing the booking is a sensitive action, so the policy engine holds it and demands an out-of-band approval: the CIBA flow. The person approves on another device, the agent replays the same call with the approval, and the booking goes through.
+A person asks passenger-chat-agent, the AI agent at PingAir Airlines, to book a flight. Writing the booking is a sensitive action, so the policy engine holds it and demands an out-of-band approval: the CIBA flow. The person approves on another device, the agent replays the same call with the approval, and the booking goes through.
 
 ## Three phases
 

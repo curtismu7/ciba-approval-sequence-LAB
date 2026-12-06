@@ -53,7 +53,7 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const [noticeError, setNoticeError] = useState(false);
   const [talk, setTalk] = useState(TALK); // the raw data until the server answers with the cast-filled text
-  const [brand, setBrand] = useState(""); // the cast brand of the story (AirGuard Airlines by default), from /api/talk-track
+  const [brand, setBrand] = useState(""); // the cast brand of the story (the shared airline brand by default), from /api/talk-track
 
   useEffect(() => { getInfo().then(setInfo, (e) => { setInfo(null); setError(e.message); }); }, []);
   useEffect(() => { getTalkTrack().then((j) => { setTalk(j.talk || TALK); setBrand(typeof j.cast?.castBrand === "string" ? j.cast.castBrand : ""); }, () => setTalk(TALK)); }, []);

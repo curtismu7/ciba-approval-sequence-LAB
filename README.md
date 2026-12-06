@@ -15,9 +15,11 @@ a poll loop with an inner alt, and a closing alt. Catalog id D119 (HITL, MFA & C
 - The 71-message sequence is the one diagram (owner decision 2026-11-21: a compact
   diagram-studio overview was removed because it did not match the sequence story). It renders
   per the family diagram rules: React Flow, Simulate / Prev / Next, Reset, speed control.
-- The story is templated (rule 10): four vertical packs (airlines / retail / health / finance, airlines is the default: AirGuard
-  Airlines, a fictional airline) name the brand, agent and host; `customer.config.json` (git-ignored, see `customer.config.example.json`)
-  can override the cast.
+- The story is templated (rule 10): four vertical packs (airlines / retail / health / finance, airlines is the default: PingAir
+  Airlines, a fictional airline, read from the shared brand file `server/src/brand/airlineBrand.js`) name the brand, agent and host;
+  `customer.config.json` (git-ignored, see `customer.config.example.json`) can override the cast. An older copy of that file that
+  still sets `cast.brand` (for example to the earlier airline name) keeps winning: delete its `cast.brand` line, or the file, to show
+  PingAir Airlines.
 
 ## What is simulated vs what would be real
 
