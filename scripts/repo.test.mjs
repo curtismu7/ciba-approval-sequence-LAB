@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+const brandMod = () => import(pathToFileUrl(path.join(root, 'server/src/brand/airlineBrand.js')));
 
 test('the files the standalone rules ask for are present', () => {
   for (const f of ['README.md', 'CLAUDE.md', 'LICENSE', 'Dockerfile', 'docker-compose.yml', '.github/workflows/ci.yml', 'docs/talk-track.md', 'docs/shelf-entry.json', 'content-pack.json', 'scripts/doctor.mjs', 'scripts/reset.mjs', 'test/kit/demo-kit-conformance.mjs']) {
@@ -53,7 +54,9 @@ test('the cast: four vertical packs (airlines is the default), every {{cast}} to
   const { TALK } = await import(pathToFileUrl(path.join(root, 'web/src/talkTrack.js')));
   assert.deepEqual(Object.keys(castMod.VERTICALS).sort(), ['airlines', 'finance', 'health', 'retail']);
   assert.equal(castMod.DEFAULT_VERTICAL, 'airlines');
-  assert.equal(castMod.loadCast(null).castBrand, 'AirGuard Airlines', 'a fresh run with no config is AirGuard Airlines');
+  const { AIRLINE } = await brandMod();
+  assert.equal(castMod.loadCast(null).castBrand, AIRLINE.name, 'a fresh run with no config is the shared airline brand');
+  assert.equal(castMod.loadCast(null).castHost, AIRLINE.host);
   for (const v of Object.keys(castMod.VERTICALS)) {
     const cast = castMod.loadCast(null, v);
     assert.deepEqual(castMod.unfilled(TALK.map((t) => t.say).join(' '), cast), [], v);
@@ -75,7 +78,8 @@ test('an unknown or older vertical id keeps working: unknown falls back to airli
   assert.equal(castMod.verticalFrom('nonsense'), 'airlines');
   assert.equal(castMod.verticalFrom(undefined), 'airlines');
   assert.equal(castMod.verticalFrom('__proto__'), 'airlines');
-  assert.equal(castMod.loadCast(null, castMod.verticalFrom('nonsense')).castBrand, 'AirGuard Airlines');
+  const { AIRLINE } = await brandMod();
+  assert.equal(castMod.loadCast(null, castMod.verticalFrom('nonsense')).castBrand, AIRLINE.name);
   assert.equal(castMod.loadCast(null, 'finance').castBrand, 'Fabrikam Bank');
   assert.equal(castMod.loadCast(null, 'retail').castBrand, 'Northwind Retail');
   assert.equal(castMod.loadCast(null, 'health').castBrand, 'Contoso Health');
@@ -90,8 +94,30 @@ test('retired names: the airline run (cast, filled talk track, diagram data, con
     + read('content-pack.json') + read('docs/talk-track.md');
   const retired = ['Meridian Air', 'Meridian Journeys', 'Skyline Air', 'Northwind', 'Contoso', 'Tessera Travel', 'Fabrikam', 'Harbor', 'Vellum', 'payments-agent', 'orders-agent', 'claims-agent'];
   for (const name of retired) assert.ok(!rendered.toLowerCase().includes(name.toLowerCase()), `retired name in the airline run: ${name}`);
-  assert.match(rendered, /AirGuard Airlines/);
+  const { AIRLINE, findRetiredNames } = await brandMod();
+  assert.deepEqual(findRetiredNames(rendered), [], 'no retired airline name (shared list) in the airline run');
+  assert.ok(rendered.includes(AIRLINE.name), 'the airline run names the shared brand');
   assert.match(rendered, /passenger-chat-agent/);
+});
+
+test('a colleague\'s customer.config.json brand still wins over the shared default (their override)', async () => {
+  const castMod = await import(pathToFileUrl(path.join(root, 'server/src/cast.js')));
+  const { RETIRED_AIRLINE_NAMES } = await brandMod();
+  const os = await import('node:os');
+  const tmp = path.join(os.tmpdir(), `cibalab-override-${process.pid}.json`);
+  const older = RETIRED_AIRLINE_NAMES[0]; // an older brand a colleague may still have in their own config
+  fs.writeFileSync(tmp, JSON.stringify({ cast: { brand: older } }));
+  const cast = castMod.loadCast(tmp);
+  fs.rmSync(tmp, { force: true });
+  assert.equal(cast.castBrand, older);
+  assert.equal(cast.castAgentId, 'passenger-chat-agent', 'the rest of the airline pack stays');
+});
+
+test('customer.config.example.json names the shared airline brand (a JSON file cannot import it)', async () => {
+  const { AIRLINE } = await brandMod();
+  const example = JSON.parse(read('customer.config.example.json'));
+  assert.equal(example.cast.brand, AIRLINE.name);
+  assert.equal(example.cast.host, AIRLINE.host);
 });
 
 test('content-pack.json is exactly what the builder makes (no drift)', async () => {

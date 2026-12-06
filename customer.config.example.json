@@ -1,12 +1,12 @@
 {
-  "_readme": "Copy to customer.config.json (git-ignored) to brand the lab. The default story is AirGuard Airlines (the airlines vertical pack: passenger-chat-agent, host airguard); a cast block overrides the pack's brand, agentId, clientId and host. The other packs (retail, health, finance) are picked with ?vertical=.",
+  "_readme": "Copy to customer.config.json (git-ignored) to brand the lab. The default story is PingAir Airlines (the airlines vertical pack, read from server/src/brand/airlineBrand.js: passenger-chat-agent, host pingair); a cast block overrides the pack's brand, agentId, clientId and host. The other packs (retail, health, finance) are picked with ?vertical=.",
   "brand": {
     "name": "CIBA Approval Sequence LAB"
   },
   "cast": {
-    "brand": "AirGuard Airlines",
+    "brand": "PingAir Airlines",
     "agentId": "passenger-chat-agent",
     "clientId": "passenger-chat-agent",
-    "host": "airguard"
+    "host": "pingair"
   }
 }

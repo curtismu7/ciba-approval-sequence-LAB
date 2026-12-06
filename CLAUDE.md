@@ -26,11 +26,12 @@ step 2.
   web/src/talkTrack.js), doctor (`npm run doctor`: node, port, bind, mode, compose restart policy,
   71-step contract, studio data, vendored pins, info contract), CI (.github/workflows/ci.yml,
   Node 26 only, vendored gate `test/kit/demo-kit-conformance.mjs`), cast templating
-  (server/src/cast.js, 4 vertical packs (airlines is the default: AirGuard Airlines), customer.config.json override; a test fails on an
+  (server/src/cast.js, 4 vertical packs (airlines is the default: PingAir Airlines, read from server/src/brand/airlineBrand.js), customer.config.json override; a test fails on an
   undefined token), and the vendored diagram-studio flow web/src/studio-data/ (rule 17, pinned).
   The conformance gate must stay 0 FAIL: `npm run conformance`. The diagram renderer is ported from the family reference
   (read-only source; never import across repos). Vendored, byte-pinned, never hand-edited:
   `web/src/top-menu/` (rule 22), `web/src/components/JsonPane.*` (rule 24/24b),
-  `web/src/standalone-ui.css` (check with `sh scripts/check-ui-standard.sh`). Tests:
+  `web/src/standalone-ui.css` (check with `sh scripts/check-ui-standard.sh`), and `server/src/brand/` (the shared airline brand
+  package copied from AI-DEMO-Standalone `shared/brand/`; its own test checks the pin; never put lab code there). Tests:
   `npm test` runs server (node --test) + web (vitest) + the token-decode and
   stylesheet-pin checks.

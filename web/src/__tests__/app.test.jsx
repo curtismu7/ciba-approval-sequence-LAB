@@ -5,6 +5,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App, { MODE_LINES } from "../App.jsx";
+import { AIRLINE } from "../../../server/src/brand/airlineBrand.js";
 
 // FlowTab fetches the 71-message diagram; jsdom fetch is stubbed per test.
 function stubFetch(routes) {
@@ -97,10 +98,10 @@ describe("Real-or-mock modal (rule 2)", () => {
 });
 
 describe("the story brand", () => {
-  it("shows the cast brand the server picked (AirGuard Airlines by default) and no brand while it is unknown", async () => {
-    stubFetch({ "GET api/info": INFO, "GET api/diagram": DIAGRAM, "GET api/talk-track": { talk: [], cast: { castBrand: "AirGuard Airlines" } } });
+  it("shows the cast brand the server picked (AIRLINE.name by default) and no brand while it is unknown", async () => {
+    stubFetch({ "GET api/info": INFO, "GET api/diagram": DIAGRAM, "GET api/talk-track": { talk: [], cast: { castBrand: AIRLINE.name } } });
     render(<App />);
-    expect((await screen.findByTestId("cast-brand")).textContent).toBe("AirGuard Airlines");
+    expect((await screen.findByTestId("cast-brand")).textContent).toBe(AIRLINE.name);
   });
 
   it("shows no brand chip when the talk track cannot be loaded", async () => {
