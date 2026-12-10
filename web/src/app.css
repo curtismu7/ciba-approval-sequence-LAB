@@ -11,97 +11,20 @@ code { font-size: var(--fs-xs); overflow-wrap: anywhere; }
 .muted { color: var(--muted); }
 .mermaid-source { width: 100%; min-height: 10rem; font-family: var(--font-mono); font-size: var(--fs-sm); }
 
-/* The app owns the brand and nav; shared TopMenu owns its tools, View menu and phone sheet. */
-.shell-bar { position: relative; display: flex; align-items: center; gap: 0.5rem 0.75rem; margin: 0 -16px; padding: 0.65rem 1.25rem;
-  background: var(--box-dark); color: var(--on-box); border-bottom: 3px solid transparent; border-image: var(--accent-gradient) 1; }
-.shell-bar :focus-visible { outline: 3px solid var(--on-box); outline-offset: 2px; }
-.shell-brand { display: inline-flex; align-items: center; flex: none; min-width: 0; gap: var(--s-3); font-weight: 700; letter-spacing: 0.02em; }
-.shell-brand__text { display: grid; min-width: 0; }
-.shell-bar h1 { margin: 0; color: var(--on-box); font-size: var(--fs-lg); line-height: var(--lh-tight); }
-.shell-logo { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 4px; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-size: var(--fs-xs); }
-.shell-cast { color: var(--on-box); font-size: var(--fs-xs); font-weight: var(--w-semi); }
+/* Canonical ShellBar owns the brand, navigation and overflow. The cast and status live below it. */
+.lab-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.shell-cast { font-size: var(--fs-xs); font-weight: var(--w-semi); }
 .shell-badge, .mode-chip { padding: 0.2rem 0.55rem; border-radius: var(--r-pill); background: var(--box-grey); color: var(--on-box); font-size: var(--fs-xs); font-weight: var(--w-bold); letter-spacing: .05em; text-transform: uppercase; }
 .shell-badge--real, .mode-chip[data-mode="real"] { background: var(--box-dark); color: var(--on-box-real); box-shadow: inset 0 0 0 1px var(--on-box-real); }
 .mode-chip[data-mode="mock"] { color: var(--on-box-mock); box-shadow: inset 0 0 0 1px var(--on-box-mock); }
-.shell-bar .shell-right { margin-left: auto; }
-.shell-bar__nav { display: flex; flex: none; min-width: 0; gap: 0.25rem; }
-.shell-bar__nav a { padding: 0.45rem 0.65rem; border-radius: var(--r-sm); color: var(--on-box); text-decoration: none; font-size: var(--fs-sm); font-weight: var(--w-semi); white-space: nowrap; }
-.shell-bar .shell-cast { white-space: nowrap; font-size: var(--fs-xs); }
-.shell-bar .shell-bar__nav .mode-chip { white-space: nowrap; }
-.shell-bar__nav a[aria-current="page"] { background: var(--surface-2); color: var(--text); box-shadow: inset 0 -3px 0 var(--accent-line); }
-@container shell (max-width: 1199px) {
-  .shell-bar .top-menu > .top-menu__row > .shell-bar__nav { display: none; }
-}
 .shell-bar .seg button.selected,
 .shell-bar .seg button[aria-pressed="true"] { background-color: var(--box-blue); border-color: var(--on-box-line); color: var(--on-box); box-shadow: inset 0 -3px 0 0 var(--on-box-line); }
 .shell-bar .seg button:disabled,
 .shell-bar .seg button[aria-disabled="true"] { background: transparent; border-color: var(--border); color: var(--on-box); opacity: 1; }
 .shell-bar .seg button[aria-pressed="true"][aria-disabled="true"] { background-color: var(--box-blue); }
 .shell-bar .seg button:focus-visible { border-color: var(--on-box-line); }
-.shell-bar .sheet__nav a[aria-current="page"] { background: var(--surface-2); box-shadow: inset 0 -3px 0 var(--accent-line); font-weight: var(--w-bold); }
-.shell-bar .sheet > .shell-bar__nav > a { color: var(--text); }
-.shell-bar .sheet > .shell-bar__nav > a[aria-current="page"] { background: var(--surface-2); }
-.shell-bar .sheet > .shell-bar__nav { row-gap: 0.35rem; }
-.shell-bar .sheet .shell-cast { color: var(--text); padding: 0.5rem 0.65rem; }
-.shell-bar .sheet > .shell-bar__nav > .mode-chip { justify-self: start; background: var(--surface); }
-.shell-bar .sheet .mode-chip[data-mode="mock"] { color: var(--status-warn); box-shadow: none; }
-.shell-bar .sheet .mode-chip[data-mode="real"] { color: var(--status-ok); box-shadow: none; }
-.shell-bar .sheet .sheet__tools .tbtn { height: auto; min-height: 44px; }
 /* Keep this lab's compact navigation and download access above the diagram detail sheet. */
 .shell-bar .top-menu > .sheet { z-index: 70; }
-.shell-bar .top-menu > .top-menu__row .app-postman { display: none; }
-.shell-bar .top-menu .top-menu__extra { display: none; }
-@container shell (max-width: 1199px) {
-  .shell-bar .top-menu > .sheet .app-postman.hide-sm { display: inline-flex; }
-  .shell-bar .top-menu > .sheet .app-postman { display: inline-flex; width: 100%; min-height: 44px; align-items: center; justify-content: flex-start; text-decoration: none; }
-}
-.shell-bar .tbtn.shell__menu { display: none; }
-
-/* Fit the full direct tool set and navigation on one row at narrow desktop widths.
-   These are the same icon-only affordances canonical uses below 1200px; titles keep
-   their accessible names, and the compact sheet retains every visible label. */
-@media (min-width: 1200px) {
-  .shell-bar { padding-block: 0; }
-  .shell-bar .top-menu > .top-menu__row { flex-wrap: nowrap; }
-  .shell-bar .top-menu > .top-menu__row > .shell-bar__nav > .mode-chip { display: none; }
-}
-@media (min-width: 1200px) and (max-width: 1599px) {
-  .shell-bar .top-menu > .top-menu__row { gap: 0.3rem; }
-  .shell-bar .top-menu > .top-menu__row > .tbtn--squeeze { padding-inline: 9px; }
-  .shell-bar .top-menu > .top-menu__row > .tbtn--squeeze .tbtn__label {
-    position: absolute; width: 1px; height: 1px; overflow: hidden;
-    clip: rect(0 0 0 0); white-space: nowrap;
-  }
-}
-
-@container shell (max-width: 1199px) {
-  .shell-bar > .shell-bar__nav { display: none; }
-  .shell-bar .tbtn.shell__menu { display: inline-flex; }
-  .shell-bar .shell-brand { flex: 1 1 0; min-width: 0; }
-  .shell-brand__tag { color: var(--on-box); }
-  .shell-bar .shell-brand__text { overflow: hidden; }
-  .shell-bar h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .shell-bar .top-menu { min-width: 0; padding-left: 0; }
-  .shell-bar .top-menu > .top-menu__row { flex-wrap: nowrap; gap: 0.4rem; }
-  .shell-bar .seg { flex-wrap: nowrap; }
-  .shell-bar .seg button { min-height: 44px; }
-}
-@container shell (min-width: 600px) and (max-width: 1199px) {
-  .shell-bar .top-menu__row > .shell-bar__nav > .shell-cast,
-  .shell-bar .top-menu__row > .shell-bar__nav > .mode-chip { display: none; }
-  .shell-bar > .shell-right > .top-menu__row { flex-wrap: nowrap; }
-  .shell-bar > .shell-right > .top-menu__row > .hide-sm { display: none; }
-  .shell-bar .top-menu { min-width: 0; padding-left: 0; }
-  .shell-bar .top-menu > .top-menu__row { flex-wrap: nowrap; gap: 0.4rem; }
-  .shell-bar .seg { flex-wrap: nowrap; }
-  .shell-bar .tbtn.shell__menu { display: inline-flex; }
-}
-@media (max-width: 599px) {
-  .shell-bar { padding-block: 0.5rem; }
-  .shell-bar .sheet > .shell-bar__nav { display: grid; width: 100%; }
-  .shell-bar .sheet > .shell-bar__nav > .shell-cast { padding-inline: 0; white-space: normal; overflow-wrap: anywhere; }
-  .shell-bar .sheet > .shell-bar__nav > .mode-chip { margin-left: 0; }
-}
 
 .app--presenter .talk p { font-size: var(--fs-lg); line-height: var(--lh-body); }
 .talk { max-width: 52rem; padding: 0; list-style: none; display: grid; gap: var(--s-4); }

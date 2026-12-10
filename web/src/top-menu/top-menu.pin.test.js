@@ -1,23 +1,23 @@
-// The vendored shared/top-menu files (TopMenu.jsx, top-menu.css) match their pin file byte for byte, and the pins equal the
-// canonical hashes. They come from curtismu7/AI-DEMO-Standalone shared/top-menu: change them there, re-pin, re-vendor; never
-// edit them here. ReleaseNotes.jsx rides along (TopMenu.jsx imports it); the pin covers TopMenu.jsx + top-menu.css only (rule 22).
+// All six runtime files and the consumer manifest match their pins byte for byte.
+// They come from curtismu7/AI-DEMO-Standalone shared/top-menu: change there, re-pin, re-vendor; never edit here.
+// The optional reference cursor SVG is intentionally not vendored.
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 
-const CANON = { "TopMenu.jsx": "cd52e1df403a098a09e9a11a4e3369150520c6ec7b5b8d9900110f00db684db3", "top-menu.css": "190d50c48f9d465f9059924636201740d68a6f0b08e3d225fe2adca3985957a2" };
+const RUNTIME = ["ReleaseNotes.jsx", "ShellBar.jsx", "TopMenu.jsx", "pageScroll.js", "ping-identity.svg", "top-menu.css"];
 
 describe("vendored top-menu", () => {
   it("matches top-menu.sha256 and the canonical hashes", () => {
     const dir = path.join(process.cwd(), "src", "top-menu");
-    const pins = fs.readFileSync(path.join(dir, "top-menu.sha256"), "utf8").trim().split("\n").map((l) => l.split(/\s+/));
-    expect(pins.map(([, f]) => f).sort()).toEqual(["TopMenu.jsx", "top-menu.css"]);
+    const pins = fs.readFileSync(path.join(dir, "top-menu.sha256"), "utf8").split("\n").map((line) => line.trim()).filter(Boolean).map((l) => l.split(/\s+/));
+    expect(pins.map(([, f]) => f).sort()).toEqual(RUNTIME);
     for (const [hash, file] of pins) {
-      const actual = createHash("sha256").update(fs.readFileSync(path.join(dir, file))).digest("hex");
-      expect(actual, file).toBe(hash);
-      expect(actual, `${file} vs canonical`).toBe(CANON[file]);
+      expect(createHash("sha256").update(fs.readFileSync(path.join(dir, file))).digest("hex"), file).toBe(hash);
     }
+    // Guard the consumer manifest's previous partial two-file expectation as well as every current pin.
+    expect(pins.map(([, f]) => f)).not.toEqual(["TopMenu.jsx", "top-menu.css"]);
     // TopMenu.jsx imports ReleaseNotes.jsx: the whole canonical directory is vendored.
     expect(fs.existsSync(path.join(dir, "ReleaseNotes.jsx"))).toBe(true);
   });

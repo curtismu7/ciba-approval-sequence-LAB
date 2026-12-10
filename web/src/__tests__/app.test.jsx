@@ -2,7 +2,7 @@
 // Mock/Real toggle (rule 19: POST /api/mode with exactly { source }, 409 surfaced, Real disabled
 // with a how-to tooltip when realAvailable=false, data reload on success).
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App, { MODE_LINES } from "../App.jsx";
 import { AIRLINE } from "../../../server/src/brand/airlineBrand.js";
@@ -132,8 +132,8 @@ describe("final-UI shell", () => {
     stubFetch({ "GET api/info": INFO, "GET api/diagram": DIAGRAM, "GET api/talk-track": { talk: [], cast: {} } });
     render(<App />);
     await userEvent.click(await screen.findByTestId("mode-modal-ok"));
-    const nav = document.querySelector(".top-menu > .top-menu__row > .shell-bar__nav");
-    expect(nav).not.toBeNull();
+    expect(screen.getByTestId("shell-bar")).toHaveClass("shell-bar--std");
+    const nav = within(screen.getByTestId("shell-bar")).getByRole("navigation", { name: "Lab sections" });
     const talk = nav.querySelector('a[href="#talk"]');
     await userEvent.click(talk);
     expect(talk).toHaveAttribute("aria-current", "page");
@@ -144,6 +144,8 @@ describe("final-UI shell", () => {
   it("keeps Help accessible through the shared documentation control", async () => {
     stubFetch({ "GET api/info": INFO, "GET api/diagram": DIAGRAM });
     render(<App />);
+    await screen.findByTestId("help-menu");
+    await userEvent.click(screen.getByTestId("help-menu"));
     const help = await screen.findByTestId("help-link");
     expect(help).toHaveAttribute("href", "https://github.com/curtismu7/ciba-approval-sequence-LAB#readme");
   });
@@ -160,31 +162,20 @@ describe("final-UI shell", () => {
     expect(screen.getByTestId("menu-button")).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("keeps Postman in the app-owned compact tools", async () => {
+  it("keeps Postman in the kit-owned compact tools, without an app-owned duplicate", async () => {
     stubFetch({ "GET api/info": INFO, "GET api/diagram": DIAGRAM });
     render(<App />);
     await userEvent.click(await screen.findByTestId("mode-modal-ok"));
+    expect(document.querySelector(".app-postman")).toBeNull();
     await userEvent.click(screen.getByTestId("menu-button"));
-    const postman = screen.getByTestId("menu-sheet").querySelector(".app-postman");
-    expect(postman).toHaveTextContent("Postman");
-    expect(postman.closest('.sheet > .shell-bar__nav')).not.toBeNull();
-    expect(postman).toHaveClass("hide-sm");
-  });
-
-  it("keeps the direct desktop row free of the compact Postman child", async () => {
-    stubFetch({ "GET api/info": INFO, "GET api/diagram": DIAGRAM });
-    render(<App />);
-    await screen.findByTestId("postman-download");
-    const direct = document.querySelector(".top-menu > .top-menu__row > .shell-bar__nav");
-    expect(direct.querySelector(":scope > .app-postman").classList.contains("hide-sm")).toBe(true);
+    expect(within(screen.getByTestId("menu-sheet")).getByTestId("sheet-postman-download")).toHaveTextContent("Download Postman collection");
   });
 
   it("retains accessible names for icon-only direct squeeze tools", async () => {
     stubFetch({ "GET api/info": INFO, "GET api/diagram": DIAGRAM });
     render(<App />);
     await userEvent.click(await screen.findByTestId("mode-modal-ok"));
-    await screen.findByTestId("postman-download");
-    for (const [testId, name] of [["presenter", "Present"], ["talk-track-toggle", "Talk track"], ["postman-download", "Postman"], ["reset", "Reset"]]) {
+    for (const [testId, name] of [["presenter", "Present"], ["talk-track-toggle", "Talk track"], ["reset", "Reset"]]) {
       expect(screen.getByTestId(testId)).toHaveAccessibleName(name);
     }
     await userEvent.click(screen.getByTestId("presenter"));

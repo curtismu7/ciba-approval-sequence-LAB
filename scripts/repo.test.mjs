@@ -162,7 +162,7 @@ test('th-bridge stays byte-identical to its regenerated pin', async () => {
 
 test('every CI test step uses the immutable canonical stylesheet URL', () => {
   const ci = read('.github/workflows/ci.yml');
-  assert.match(ci, /STANDALONE_UI_CANONICAL_URL=https:\/\/raw\.githubusercontent\.com\/curtismu7\/AI-DEMO-Standalone\/b96c2348aedc2d1b853817d36cef651b04e7a8a5\/shared\/standalone-ui\.css npm test/);
+  assert.match(ci, /STANDALONE_UI_CANONICAL_URL=https:\/\/raw\.githubusercontent\.com\/curtismu7\/AI-DEMO-Standalone\/5a9536e2fa79c6573c293cf21dc04c81a6e2486e\/shared\/standalone-ui\.css npm test/);
 });
 
 test('every app diagram colour comes from the canonical bridge or a role token', () => {
